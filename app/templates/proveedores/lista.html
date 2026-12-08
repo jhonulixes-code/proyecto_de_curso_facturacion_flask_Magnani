@@ -8,7 +8,7 @@
 </div>
 <div class="table-responsive shadow-sm rounded">
   <table class="table table-striped align-middle mb-0">
-    <thead><tr><th>ID</th><th>Proveedor</th><th>Contacto</th><th>Teléfono</th><th>Dirección</th><th>Fecha</th><th class="text-nowrap">Acciones</th></tr></thead>
+    <thead><tr><th>ID</th><th>Proveedor</th><th>Mercadería</th><th>Teléfono</th><th>Dirección</th><th>Fecha</th><th class="text-nowrap">Acciones</th></tr></thead>
     <tbody>
     {% for p in pag.items %}
       <tr><td>{{ p.id }}</td><td>{{ p.nombre }}</td><td>{{ p.contacto }}</td><td>{{ p.telefono }}</td><td>{{ p.direccion }}</td>

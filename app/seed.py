@@ -1,6 +1,5 @@
-
 from .extensions import db
-from .models import Cliente, Empresa, Rol, Usuario
+from .models import Empresa, Rol, Usuario
 
 
 def sembrar_si_vacio():
@@ -27,13 +26,6 @@ def sembrar_si_vacio():
         correo="info@empresa.com",
         direccion="La Paz - El Alto, Bolivia",
         iva=12,
-    ))
-
-    db.session.add(Cliente(
-        nit="C/F",
-        nombre="CF",
-        telefono="0",
-        direccion="Ciudad",
     ))
 
     db.session.commit()

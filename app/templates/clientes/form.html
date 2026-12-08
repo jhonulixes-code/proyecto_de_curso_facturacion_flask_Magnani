@@ -2,20 +2,70 @@
 {% block contenido %}
 <div class="mx-auto" style="max-width:520px">
   <h2 class="titulo"><i class="bi bi-person-plus-fill"></i> {{ 'Editar' if obj else 'Registro' }} cliente</h2><hr>
-  <form method="post" class="tarjeta">
+  <form method="post" class="tarjeta" novalidate>
     <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-    <label class="form-label">NIT</label>
-    <input class="form-control mb-3" name="nit" placeholder="Número de NIT (o C/F)" value="{{ request.form.get('nit', obj.nit if obj else '') }}" required>
-    <label class="form-label">Nombre</label>
-    <input class="form-control mb-3" name="nombre" placeholder="Nombre completo" value="{{ request.form.get('nombre', obj.nombre if obj else '') }}" required>
+
+    <label class="form-label">NIT *</label>
+    <input class="form-control mb-3" name="nit" placeholder="Solo números (ej. 1234567)"
+           pattern="[0-9]{5,20}" inputmode="numeric" maxlength="20"
+           value="{{ request.form.get('nit', obj.nit if obj else '') }}" required>
+
+    <label class="form-label">Nombre *</label>
+    <input class="form-control mb-3" name="nombre" placeholder="Nombre completo o razón social"
+           minlength="2" maxlength="120"
+           value="{{ request.form.get('nombre', obj.nombre if obj else '') }}" required>
+
     <label class="form-label">Teléfono</label>
-    <input class="form-control mb-3" name="telefono" placeholder="Teléfono" value="{{ request.form.get('telefono', obj.telefono if obj else '') }}">
+    <input class="form-control mb-3" name="telefono" placeholder="Solo números (ej. 71234567)"
+           pattern="[0-9]{6,15}" inputmode="numeric" maxlength="15"
+           value="{{ request.form.get('telefono', obj.telefono if obj else '') }}">
+
     <label class="form-label">Dirección</label>
-    <input class="form-control mb-4" name="direccion" placeholder="Dirección completa" value="{{ request.form.get('direccion', obj.direccion if obj else '') }}">
+    <input class="form-control mb-4" name="direccion" placeholder="Dirección completa"
+           maxlength="160"
+           value="{{ request.form.get('direccion', obj.direccion if obj else '') }}">
+
     <div class="text-center">
-      <button class="btn btn-azul"><i class="bi bi-save"></i> Guardar cliente</button>
+      <button type="submit" class="btn btn-azul"><i class="bi bi-save"></i> Guardar cliente</button>
       <a class="btn btn-secondary" href="{{ url_for('clientes.lista') }}">Cancelar</a>
     </div>
   </form>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('input[name="nit"], input[name="telefono"]').forEach((campo) => {
+    campo.addEventListener('input', () => {
+      campo.value = campo.value.replace(/[^0-9]/g, '');
+    });
+  });
+
+  document.querySelector('form.tarjeta')?.addEventListener('submit', (e) => {
+    const form = e.target;
+    const nit = form.querySelector('input[name="nit"]');
+    const nombre = form.querySelector('input[name="nombre"]');
+    const telefono = form.querySelector('input[name="telefono"]');
+
+    if (nit) nit.value = nit.value.trim();
+    if (nombre) nombre.value = nombre.value.trim();
+    if (telefono) telefono.value = telefono.value.trim();
+
+    let errores = [];
+    if (nit && !/^[0-9]{5,20}$/.test(nit.value)) {
+      errores.push('El NIT debe contener solo números (mínimo 5 dígitos).');
+    }
+    if (nombre && nombre.value.length < 2) {
+      errores.push('El nombre es obligatorio y debe tener al menos 2 caracteres.');
+    }
+    if (telefono && telefono.value !== '' && !/^[0-9]{6,15}$/.test(telefono.value)) {
+      errores.push('El teléfono debe contener solo números (entre 6 y 15 dígitos).');
+    }
+
+    if (errores.length > 0) {
+      e.preventDefault();
+      alert(errores.join('\n'));
+    }
+  });
+</script>
 {% endblock %}

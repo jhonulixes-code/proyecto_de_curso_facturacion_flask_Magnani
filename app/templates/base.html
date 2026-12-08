@@ -7,6 +7,20 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/estilo.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/modal.css') }}" rel="stylesheet">
+  <script>
+    window.__pendienteConfirm = null;
+    window.confirm = function (mensaje) {
+      if (window.__confirmResuelto) {
+        const res = window.__confirmValor;
+        window.__confirmResuelto = false;
+        window.__confirmValor = false;
+        return res;
+      }
+      window.__pendienteConfirm = mensaje;
+      return false;
+    };
+  </script>
 </head>
 <body>
 {% if current_user.is_authenticated %}
@@ -82,6 +96,28 @@
   {% block contenido %}{% endblock %}
 </main>
 
+<div class="modal fade modal-pro" id="modalProConfirmar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 430px;">
+    <div class="modal-content text-center">
+      <div class="modal-body py-3">
+        <div class="badge-icono" id="modalProIconoBox">
+          <i class="bi bi-exclamation-triangle-fill" id="modalProIcono"></i>
+        </div>
+        <div class="titulo-pro" id="modalProTitulo">CONFIRMAR ACCIÓN</div>
+        <p class="subtitulo-pro" id="modalProMensaje">¿Deseas continuar?</p>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-confirmar-pro" id="modalProAceptar">
+            <i class="bi bi-check-circle me-1"></i> Aceptar
+          </button>
+          <button type="button" class="btn btn-cancelar-pro" data-bs-dismiss="modal" id="modalProCancelar">
+            <i class="bi bi-x-circle me-1"></i> Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   const reloj = document.getElementById('reloj');
@@ -90,6 +126,99 @@
       { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
     pintar(); setInterval(pintar, 1000);
   }
+
+  function configurarEstiloModal(mensaje) {
+    const esEliminar = /eliminar|borrar/i.test(mensaje);
+    const esAnular = /anular/i.test(mensaje);
+    if (esEliminar || esAnular) {
+      return {
+        titulo: esAnular ? 'ANULAR VENTA' : 'ELIMINAR REGISTRO',
+        icono: esAnular ? 'bi-exclamation-octagon-fill' : 'bi-trash3-fill',
+        color: '#dc3545',
+        fondoIcono: 'rgba(220, 53, 69, 0.12)'
+      };
+    }
+    return {
+      titulo: 'CONFIRMAR ACCIÓN',
+      icono: 'bi-question-circle-fill',
+      color: '#0d8abc',
+      fondoIcono: 'rgba(13, 138, 188, 0.12)'
+    };
+  }
+
+  function mostrarModalConfirmacion(mensaje, alAceptar) {
+    const modalEl = document.getElementById('modalProConfirmar');
+    if (!modalEl || typeof bootstrap === 'undefined') return;
+
+    const estilo = configurarEstiloModal(mensaje);
+    document.getElementById('modalProTitulo').textContent = estilo.titulo;
+    document.getElementById('modalProMensaje').textContent = mensaje;
+
+    const iconoBox = document.getElementById('modalProIconoBox');
+    iconoBox.style.backgroundColor = estilo.fondoIcono;
+    iconoBox.style.color = estilo.color;
+    iconoBox.innerHTML = `<i class="bi ${estilo.icono}"></i>`;
+
+    const btnAceptar = document.getElementById('modalProAceptar');
+    const nuevoBtn = btnAceptar.cloneNode(true);
+    btnAceptar.parentNode.replaceChild(nuevoBtn, btnAceptar);
+
+    const instancia = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+    nuevoBtn.addEventListener('click', () => {
+      instancia.hide();
+      if (typeof alAceptar === 'function') {
+        setTimeout(alAceptar, 120);
+      }
+    });
+
+    instancia.show();
+  }
+
+  function capturarConfirmacion(elemento, e) {
+    const attrOnclick = elemento.getAttribute('onclick') || '';
+    const form = elemento.tagName === 'FORM' ? elemento : elemento.closest('form');
+    const attrOnsubmit = form ? (form.getAttribute('onsubmit') || '') : '';
+    const match = (attrOnclick + ' ' + attrOnsubmit).match(/confirm\(\s*(['"])([\s\S]*?)\1\s*\)/);
+
+    if (!match && !window.__pendienteConfirm) return false;
+
+    if (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+
+    const mensaje = match ? match[2] : window.__pendienteConfirm;
+    window.__pendienteConfirm = null;
+
+    mostrarModalConfirmacion(mensaje, () => {
+      window.__confirmResuelto = true;
+      window.__confirmValor = true;
+      if (form) {
+        form.dataset.confirmado = '1';
+        form.submit();
+      } else if (elemento.tagName === 'A' && elemento.href) {
+        window.location.href = elemento.href;
+      } else {
+        elemento.dataset.confirmado = '1';
+        elemento.click();
+      }
+    });
+
+    return true;
+  }
+
+  document.addEventListener('click', function (e) {
+    const disparador = e.target.closest('[onclick*="confirm("], form[onsubmit*="confirm("] button, form[onsubmit*="confirm("] input[type="submit"]');
+    if (!disparador || disparador.dataset.confirmado === '1') return;
+    capturarConfirmacion(disparador, e);
+  }, true);
+
+  document.addEventListener('submit', function (e) {
+    const form = e.target;
+    if (!form || form.dataset.confirmado === '1') return;
+    capturarConfirmacion(form, e);
+  }, true);
 </script>
 {% block scripts %}{% endblock %}
 </body>
