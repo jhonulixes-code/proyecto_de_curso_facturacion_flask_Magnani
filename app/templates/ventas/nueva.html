@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h2 class="titulo"><i class="bi bi-cart-plus-fill"></i> Nueva venta</h2>
+
+<div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+  <strong>Datos del cliente</strong>
+  <button class="btn btn-azul btn-sm" data-bs-toggle="modal" data-bs-target="#modalCliente"><i class="bi bi-plus-lg"></i> Nuevo cliente</button>
+</div>
+<div class="caja-venta mb-3">
+  <div class="row g-2">
+    <div class="col-12 col-md-4"><label class="form-label mb-0">NIT</label>
+      <input id="nit" class="form-control" placeholder="Escriba el NIT y presione Enter" autocomplete="off"></div>
+    <div class="col-12 col-md-4"><label class="form-label mb-0">Nombre</label><input id="cli_nombre" class="form-control" disabled></div>
+    <div class="col-12 col-md-4"><label class="form-label mb-0">Teléfono</label><input id="cli_tel" class="form-control" disabled></div>
+    <div class="col-12"><label class="form-label mb-0">Dirección</label><input id="cli_dir" class="form-control" disabled></div>
+  </div>
+  <div id="cli_msg" class="small text-danger mt-1"></div>
+</div>
+
+<strong>Datos de venta</strong>
+<div class="caja-venta mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div><div class="small text-muted">Vendedor</div><strong class="text-uppercase">{{ current_user.nombre }}</strong></div>
+  <div class="text-sm-end"><div class="small text-muted mb-1">Acciones</div>
+    <button id="btnAnular" class="btn btn-danger btn-sm"><i class="bi bi-slash-circle"></i> Anular</button>
+    <button id="btnProcesar" class="btn btn-success btn-sm"><i class="bi bi-check2-circle"></i> Procesar venta</button></div>
+</div>
+
+<div class="table-responsive shadow-sm rounded mb-2">
+  <table class="table table-sm align-middle mb-0">
+    <thead>
+      <tr>
+        <th style="min-width:120px">Código</th>
+        <th style="min-width:160px">Descripción</th>
+        <th>Existencia</th>
+        <th style="min-width:95px">Cantidad</th>
+        <th class="text-end">Precio</th>
+        <th class="text-end">Precio total</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input id="codigo" class="form-control form-control-sm" list="lista_codigos" placeholder="Código" autocomplete="off">
+          <datalist id="lista_codigos">{% for p in productos %}<option value="{{ p.codigo }}">{{ p.descripcion }}</option>{% endfor %}</datalist></td>
+        <td id="p_desc">-</td><td id="p_exist">-</td>
+        <td><input id="p_cant" type="number" min="1" value="1" class="form-control form-control-sm" disabled></td>
+        <td class="text-end" id="p_precio">0.00</td><td class="text-end" id="p_total">0.00</td>
+        <td><button id="btnAgregar" class="btn btn-azul btn-sm text-nowrap" disabled><i class="bi bi-plus-lg"></i> Agregar</button></td>
+      </tr>
+    </tbody>
+    <tbody id="detalle"></tbody>
+    <tfoot>
+      <tr><td colspan="5" class="text-end">Subtotal Bs.</td><td class="text-end" id="t_sub">0.00</td><td></td></tr>
+      <tr><td colspan="5" class="text-end">IVA ({{ '%.2f'|format(iva) }} %) incluido</td><td class="text-end" id="t_iva">0.00</td><td></td></tr>
+      <tr class="fw-bold"><td colspan="5" class="text-end">TOTAL Bs.</td><td class="text-end" id="t_total">0.00</td><td></td></tr>
+    </tfoot>
+  </table>
+</div>
+<div id="msg" class="alert alert-danger d-none"></div>
+
+<div class="modal fade" id="modalCliente" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Nuevo cliente</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <input id="n_nit" class="form-control mb-2" placeholder="NIT">
+    <input id="n_nombre" class="form-control mb-2" placeholder="Nombre completo">
+    <input id="n_tel" class="form-control mb-2" placeholder="Teléfono">
+    <input id="n_dir" class="form-control" placeholder="Dirección">
+    <div id="n_msg" class="text-danger small mt-2"></div>
+  </div>
+  <div class="modal-footer"><button id="btnGuardarCliente" class="btn btn-azul">Guardar cliente</button></div>
+</div></div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>const IVA = {{ iva }}; const CSRF = "{{ csrf_token }}";</script>
+<script src="{{ url_for('static', filename='js/venta.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import paginacion, buscador, acciones with context %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="m-0"><i class="bi bi-person-fill"></i> Lista de clientes
+    <a class="btn btn-azul btn-sm ms-2" href="{{ url_for('clientes.nuevo') }}"><i class="bi bi-person-plus-fill"></i> Crear cliente</a></h2>
+  {{ buscador(q, 'Buscar por NIT o nombre') }}
+</div>
+<div class="table-responsive shadow-sm rounded">
+  <table class="table table-striped align-middle mb-0">
+    <thead><tr><th>ID</th><th>NIT</th><th>Nombre</th><th>Teléfono</th><th>Dirección</th><th class="text-nowrap">Acciones</th></tr></thead>
+    <tbody>
+    {% for c in pag.items %}
+      <tr><td>{{ c.id }}</td><td>{{ c.nit }}</td><td>{{ c.nombre }}</td><td>{{ c.telefono }}</td><td>{{ c.direccion }}</td>
+        <td class="text-nowrap">{{ acciones(url_for('clientes.editar', id=c.id), url_for('clientes.eliminar', id=c.id), csrf_token,
+                        current_user.rol.nombre in ('Administrador', 'Supervisor') and c.nit != 'C/F') }}</td></tr>
+    {% else %}<tr><td colspan="6" class="text-center text-muted py-4">No hay registros.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="mt-3">{{ paginacion(pag, 'clientes.lista') }}</div>
+{% endblock %}

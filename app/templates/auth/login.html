@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Login | Sistema Facturación{% endblock %}
+{% block flashes %}{% endblock %}
+{% block contenido %}
+<div class="login-wrap position-fixed top-0 start-0 w-100" style="z-index:1050">
+  <div class="login-box shadow">
+    <h2>INICIAR SESIÓN</h2>
+    <div class="p-4">
+      {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in mensajes %}<div class="alert alert-{{ cat }} py-2">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      <div class="text-center mb-3"><i class="bi bi-shield-lock-fill text-secondary" style="font-size:5rem"></i></div>
+      <form method="post">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <input class="form-control mb-3 text-center" name="usuario" placeholder="Usuario" required autofocus>
+        <input class="form-control mb-3 text-center" type="password" name="clave" placeholder="Contraseña" required>
+        <button class="btn btn-success w-100 py-2">INGRESAR</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

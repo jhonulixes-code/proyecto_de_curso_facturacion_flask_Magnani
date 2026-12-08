@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h2 class="titulo mb-3"><i class="bi bi-speedometer2"></i> Panel {{ 'de ventas' if es_vendedor else 'administrativo' }}</h2>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="stat"><div class="small text-muted">Ventas de hoy</div>
+    <div class="valor">Bs. {{ '%.2f'|format(stats.total_hoy) }}</div><div class="small">{{ stats.ventas_hoy }} factura(s)</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat verde"><div class="small text-muted">Ventas del mes</div>
+    <div class="valor">Bs. {{ '%.2f'|format(stats.total_mes) }}</div><div class="small">{{ stats.ventas_mes }} factura(s)</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat celeste"><div class="small text-muted">Clientes activos</div>
+    <div class="valor">{{ stats.clientes }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat naranja"><div class="small text-muted">Productos activos</div>
+    <div class="valor">{{ stats.productos }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="tarjeta">
+    <h5 class="titulo">Ventas de los últimos 7 días (Bs.)</h5>
+    <canvas id="grafico" height="110"></canvas>
+  </div></div>
+  <div class="col-lg-4"><div class="tarjeta h-100">
+    <h5 class="titulo">Productos más vendidos</h5>
+    {% if top %}
+    <table class="table table-sm table-striped mb-0"><thead><tr><th>Producto</th><th class="text-end">Unid.</th></tr></thead>
+      <tbody>{% for nombre, cant in top %}<tr><td>{{ nombre }}</td><td class="text-end">{{ cant }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="text-muted mb-0">Aún no hay ventas registradas.</p>{% endif %}
+  </div></div>
+</div>
+
+<div class="row g-3">
+  {% if not es_vendedor %}
+  <div class="col-lg-4"><div class="tarjeta h-100">
+    <h5 class="titulo">Ventas por vendedor (mes)</h5>
+    {% if por_vendedor %}
+    <table class="table table-sm table-striped mb-0"><thead><tr><th>Vendedor</th><th class="text-end">Nº</th><th class="text-end">Total Bs.</th></tr></thead>
+      <tbody>{% for nombre, n, total in por_vendedor %}<tr><td>{{ nombre }}</td><td class="text-end">{{ n }}</td><td class="text-end">{{ '%.2f'|format(total) }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="text-muted mb-0">Sin ventas este mes.</p>{% endif %}
+  </div></div>
+  {% endif %}
+  <div class="col-lg-{{ 6 if es_vendedor else 4 }}"><div class="tarjeta h-100">
+    <h5 class="titulo"><i class="bi bi-exclamation-triangle-fill text-warning"></i> Stock bajo (≤ {{ stock_minimo }})</h5>
+    {% if stock_bajo %}
+    <table class="table table-sm table-striped mb-0"><thead><tr><th>Producto</th><th class="text-end">Exist.</th></tr></thead>
+      <tbody>{% for p in stock_bajo %}<tr><td>{{ p.descripcion }}</td><td class="text-end"><span class="badge text-bg-danger">{{ p.existencia }}</span></td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="text-muted mb-0">Todos los productos tienen stock suficiente.</p>{% endif %}
+  </div></div>
+  <div class="col-lg-{{ 6 if es_vendedor else 4 }}"><div class="tarjeta h-100">
+    <h5 class="titulo">Últimas ventas</h5>
+    <table class="table table-sm table-striped mb-0"><thead><tr><th>No.</th><th>Cliente</th><th class="text-end">Total</th></tr></thead>
+      <tbody>{% for v in ultimas %}<tr><td>{{ v.id }}</td><td>{{ v.cliente.nombre }}</td><td class="text-end">{{ '%.2f'|format(v.total) }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted">Sin ventas.</td></tr>{% endfor %}</tbody></table>
+  </div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  new Chart(document.getElementById('grafico'), {
+    type: 'bar',
+    data: { labels: {{ grafico.etiquetas|tojson }},
+            datasets: [{ label: 'Ventas (Bs.)', data: {{ grafico.valores|tojson }}, backgroundColor: '#2a6496' }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

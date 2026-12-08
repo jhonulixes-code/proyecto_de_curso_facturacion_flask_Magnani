@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block contenido %}
+{% set es_admin = current_user.rol.nombre == 'Administrador' %}
+<h2 class="titulo"><i class="bi bi-gear-fill"></i> Configuración</h2><hr>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="tarjeta">
+    <div class="text-center mb-3"><i class="bi bi-person-circle text-secondary" style="font-size:6rem"></i></div>
+    <h6 class="bg-primary text-white text-center py-1">Información personal</h6>
+    <p class="mb-1"><strong>Nombre:</strong> {{ current_user.nombre }}</p>
+    <p><strong>Correo:</strong> {{ current_user.correo }}</p>
+    <h6 class="bg-primary text-white text-center py-1">Datos de usuario</h6>
+    <p class="mb-1"><strong>Rol:</strong> {{ current_user.rol.nombre }}</p>
+    <p><strong>Usuario:</strong> {{ current_user.usuario }}</p>
+    <h6 class="bg-primary text-white text-center py-1">Cambiar contraseña</h6>
+    <form method="post" action="{{ url_for('configuracion.cambiar_clave') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <input class="form-control mb-2" type="password" name="actual" placeholder="Contraseña actual" required>
+      <input class="form-control mb-2" type="password" name="nueva" placeholder="Nueva contraseña (mín. 6)" required>
+      <input class="form-control mb-3" type="password" name="confirmar" placeholder="Confirmar contraseña" required>
+      <button class="btn btn-azul w-100"><i class="bi bi-key-fill"></i> Cambiar contraseña</button>
+    </form>
+  </div></div>
+
+  <div class="col-lg-6"><div class="tarjeta">
+    <div class="text-center mb-3"><i class="bi bi-building text-secondary" style="font-size:6rem"></i></div>
+    <h6 class="bg-primary text-white text-center py-1">Datos de la empresa</h6>
+    <form method="post" action="{{ url_for('configuracion.guardar_empresa') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <fieldset {{ '' if es_admin else 'disabled' }}>
+        <label class="form-label mb-0">NIT</label><input class="form-control mb-2" name="nit" value="{{ empresa.nit }}" required>
+        <label class="form-label mb-0">Nombre</label><input class="form-control mb-2" name="nombre" value="{{ empresa.nombre }}" required>
+        <label class="form-label mb-0">Razón social</label><input class="form-control mb-2" name="razon_social" value="{{ empresa.razon_social or '' }}">
+        <label class="form-label mb-0">Teléfono</label><input class="form-control mb-2" name="telefono" value="{{ empresa.telefono or '' }}">
+        <label class="form-label mb-0">Correo electrónico</label><input class="form-control mb-2" type="email" name="correo" value="{{ empresa.correo or '' }}">
+        <label class="form-label mb-0">Dirección</label><input class="form-control mb-2" name="direccion" value="{{ empresa.direccion or '' }}">
+        <label class="form-label mb-0">IVA (%)</label><input class="form-control mb-3" name="iva" value="{{ '%.2f'|format(empresa.iva) }}" required>
+        {% if es_admin %}<button class="btn btn-azul w-100"><i class="bi bi-save"></i> Guardar datos</button>{% endif %}
+      </fieldset>
+      {% if not es_admin %}<p class="small text-muted mt-2 mb-0">Solo el administrador puede modificar los datos de la empresa.</p>{% endif %}
+    </form>
+  </div></div>
+</div>
+{% endblock %}

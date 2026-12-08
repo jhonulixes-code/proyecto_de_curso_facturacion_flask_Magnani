@@ -1,0 +1,31 @@
+{% macro paginacion(pag, endpoint) %}
+{% if pag.pages > 1 %}
+{% set args = request.args.to_dict() %}
+{% set _ = args.pop('page', None) %}
+<nav><ul class="pagination pagination-sm justify-content-end m-0">
+  {% if pag.has_prev %}<li class="page-item"><a class="page-link" href="{{ url_for(endpoint, page=pag.prev_num, **args) }}">&laquo;</a></li>{% endif %}
+  {% for p in pag.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+    {% if p %}<li class="page-item {{ 'active' if p == pag.page }}"><a class="page-link" href="{{ url_for(endpoint, page=p, **args) }}">{{ p }}</a></li>
+    {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+  {% endfor %}
+  {% if pag.has_next %}<li class="page-item"><a class="page-link" href="{{ url_for(endpoint, page=pag.next_num, **args) }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endmacro %}
+
+{% macro buscador(q, placeholder="Buscar") %}
+<form class="d-flex gap-1" method="get">
+  <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="{{ placeholder }}">
+  <button class="btn btn-azul"><i class="bi bi-search"></i></button>
+</form>
+{% endmacro %}
+
+{% macro acciones(editar_url, eliminar_url, csrf, puede_eliminar=True) %}
+<a class="text-decoration-none text-info" href="{{ editar_url }}"><i class="bi bi-pencil-square"></i> Editar</a>
+{% if puede_eliminar %}
+| <form class="d-inline" method="post" action="{{ eliminar_url }}" onsubmit="return confirm('¿Está seguro de eliminar este registro?')">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <button class="btn btn-link p-0 text-danger text-decoration-none align-baseline"><i class="bi bi-trash"></i> Eliminar</button>
+</form>
+{% endif %}
+{% endmacro %}

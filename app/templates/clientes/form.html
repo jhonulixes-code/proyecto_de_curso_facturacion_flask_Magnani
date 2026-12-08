@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="mx-auto" style="max-width:520px">
+  <h2 class="titulo"><i class="bi bi-person-plus-fill"></i> {{ 'Editar' if obj else 'Registro' }} cliente</h2><hr>
+  <form method="post" class="tarjeta">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label class="form-label">NIT</label>
+    <input class="form-control mb-3" name="nit" placeholder="Número de NIT (o C/F)" value="{{ request.form.get('nit', obj.nit if obj else '') }}" required>
+    <label class="form-label">Nombre</label>
+    <input class="form-control mb-3" name="nombre" placeholder="Nombre completo" value="{{ request.form.get('nombre', obj.nombre if obj else '') }}" required>
+    <label class="form-label">Teléfono</label>
+    <input class="form-control mb-3" name="telefono" placeholder="Teléfono" value="{{ request.form.get('telefono', obj.telefono if obj else '') }}">
+    <label class="form-label">Dirección</label>
+    <input class="form-control mb-4" name="direccion" placeholder="Dirección completa" value="{{ request.form.get('direccion', obj.direccion if obj else '') }}">
+    <div class="text-center">
+      <button class="btn btn-azul"><i class="bi bi-save"></i> Guardar cliente</button>
+      <a class="btn btn-secondary" href="{{ url_for('clientes.lista') }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

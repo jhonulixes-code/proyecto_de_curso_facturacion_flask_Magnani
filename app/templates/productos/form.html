@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="mx-auto" style="max-width:500px">
+  <h2 class="titulo mb-2"><i class="bi bi-box-seam-fill"></i> {{ 'Actualizar Producto' if obj else 'Registro Producto' }}</h2>
+  <hr class="mt-1 mb-3">
+  <form method="post" enctype="multipart/form-data" class="tarjeta">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="quitar_foto" id="quitar_foto" value="0">
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Proveedor</label>
+      <select class="form-select" name="proveedor_id" required>
+        {% if not proveedores %}
+          <option value="">-- Registre un proveedor primero --</option>
+        {% endif %}
+        {% for p in proveedores %}
+          <option value="{{ p.id }}" {{ 'selected' if obj and obj.proveedor_id == p.id }}>{{ p.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Producto</label>
+      <input class="form-control" name="descripcion" placeholder="Nombre del producto"
+             value="{{ request.form.get('descripcion', obj.descripcion if obj else '') }}" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Precio</label>
+      <input class="form-control" name="precio" type="number" step="0.01" min="0" placeholder="Precio del producto"
+             value="{{ request.form.get('precio', ('%.2f'|format(obj.precio)) if obj else '') }}" required>
+    </div>
+
+    {% if not obj %}
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Cantidad</label>
+      <input class="form-control" type="number" min="0" name="existencia" placeholder="Cantidad del producto"
+             value="{{ request.form.get('existencia', '') }}" required>
+    </div>
+    {% endif %}
+
+    <div class="mb-4 text-center">
+      <label class="form-label fw-semibold d-block text-start">Foto <small class="text-muted fw-normal">(Opcional)</small></label>
+      <div class="foto-box mx-auto position-relative" id="fotoBox" title="Clic para seleccionar imagen">
+        {% if obj and obj.foto %}
+          <img id="previewImg" src="{{ url_for('static', filename='uploads/' ~ obj.foto) }}" alt="Foto producto">
+          <button type="button" class="btn-quitar-foto" id="btnQuitarFoto" title="Quitar foto">&times;</button>
+        {% else %}
+          <img id="previewImg" src="" alt="" class="d-none">
+          <div id="fotoPlaceholder" class="text-muted small p-2">
+            <i class="bi bi-camera fs-2 d-block"></i>
+            Seleccionar foto
+          </div>
+          <button type="button" class="btn-quitar-foto d-none" id="btnQuitarFoto" title="Quitar foto">&times;</button>
+        {% endif %}
+      </div>
+      <input class="d-none" type="file" name="foto" id="inputFoto" accept="image/*">
+    </div>
+
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <button class="btn btn-azul px-4" {{ 'disabled' if not proveedores }}><i class="bi bi-save"></i> {{ 'Actualizar Producto' if obj else 'Guardar Producto' }}</button>
+      <a class="btn btn-secondary px-3" href="{{ url_for('productos.lista') }}">Lista de productos</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const box = document.getElementById('fotoBox');
+  const input = document.getElementById('inputFoto');
+  const img = document.getElementById('previewImg');
+  const ph = document.getElementById('fotoPlaceholder');
+  const btnX = document.getElementById('btnQuitarFoto');
+  const quitar = document.getElementById('quitar_foto');
+
+  box.addEventListener('click', (e) => {
+    if (e.target === btnX) return;
+    input.click();
+  });
+
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      img.src = ev.target.result;
+      img.classList.remove('d-none');
+      if (ph) ph.classList.add('d-none');
+      btnX.classList.remove('d-none');
+      quitar.value = '0';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  btnX.addEventListener('click', (e) => {
+    e.stopPropagation();
+    input.value = '';
+    img.src = '';
+    img.classList.add('d-none');
+    if (ph) ph.classList.remove('d-none');
+    btnX.classList.add('d-none');
+    quitar.value = '1';
+  });
+})();
+</script>
+{% endblock %}
